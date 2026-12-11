@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Login | LekhRahasya</title>
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      margin: 0;
+      background: linear-gradient(135deg, #8e2de2, #ff6a00);
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .login-container {
+      background: rgba(255, 255, 255, 0.95);
+      padding: 40px;
+      border-radius: 16px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+      width: 380px;
+      text-align: center;
+    }
+
+    h2 {
+      color: #8e2de2;
+      margin-bottom: 25px;
+    }
+
+    input {
+      width: 100%;
+      padding: 12px;
+      margin-bottom: 18px;
+      border-radius: 10px;
+      border: none;
+      font-size: 16px;
+      background-color: #f0f0f0;
+      transition: 0.3s;
+    }
+
+    input:focus {
+      background-color: #fff;
+      border: 2px solid #8e2de2;
+      outline: none;
+    }
+
+    button {
+      width: 100%;
+      padding: 14px;
+      background: linear-gradient(to right, #ff6a00, #8e2de2);
+      color: white;
+      font-size: 16px;
+      border: none;
+      border-radius: 30px;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+
+    button:hover {
+      background: linear-gradient(to right, #8e2de2, #ff6a00);
+    }
+
+    .message {
+      color: red;
+      margin-top: 15px;
+    }
+  </style>
+</head>
+<body>
+  <div class="login-container">
+    <h2>Login</h2>
+    <form id="loginForm" autocomplete="off" onsubmit="login(event)">
+      <input type="text" id="loginUser" placeholder="Username" readonly onfocus="this.removeAttribute('readonly')" autocomplete="new-username" />
+      <input type="password" id="loginPass" placeholder="Password" readonly onfocus="this.removeAttribute('readonly')" autocomplete="new-password" />
+      <button type="submit">Login</button>
+    </form>
+    <div id="message" class="message"></div>
+  </div>
+
+  <script>
+    
+  function login(event) {
+    event.preventDefault();
+    const user = document.getElementById('loginUser').value.trim();
+    const pass = document.getElementById('loginPass').value.trim();
+    const messageElement = document.getElementById('message');
+
+    fetch('http://localhost:7000/auth/login', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ email: user, password: pass })
+    })
+    .then(res => res.json())
+    .then(data => {
+      if (data.token) {     
+        // Save token & redirect
+        localStorage.setItem('token', data.token);
+        window.location.href = "blog.html";
+      } else {
+        messageElement.innerText = "❌ " + (data.message || 'Invalid credentials');
+      }
+    })
+    .catch(() => {
+      messageElement.innerText = "❌ Server error. Try again later.";
+    });
+  }
+
+
+  </script>
+</body>
+</html>

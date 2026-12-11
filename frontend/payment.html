@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Payment | LekhRahasya</title>
+  <style>
+    body {
+      background: linear-gradient(to right, #ff6f00, #9c27b0);
+      font-family: 'Segoe UI', sans-serif;
+      margin: 0;
+      color: #fff;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+    .payment-container {
+      max-width: 500px;
+      width: 100%;
+      background-color: #4a148c;
+      padding: 30px;
+      border-radius: 12px;
+      text-align: center;
+      box-shadow: 0 0 20px rgba(0,0,0,0.4);
+      position: relative;
+    }
+    h2 {
+      color: #ffeb3b;
+      margin-bottom: 20px;
+    }
+    p {
+      margin: 5px 0 20px 0;
+      font-weight: 500;
+    }
+    select, input {
+      margin: 10px 0;
+      padding: 10px;
+      border-radius: 8px;
+      border: none;
+      width: 100%;
+      font-size: 1rem;
+      outline: none;
+    }
+    button {
+      background-color: #ffe082;
+      color: #4a0072;
+      padding: 12px 24px;
+      border: none;
+      border-radius: 8px;
+      font-size: 1.1rem;
+      font-weight: bold;
+      cursor: pointer;
+      margin-top: 15px;
+      transition: background-color 0.3s ease;
+    }
+    button:hover {
+      background-color: #ffd54f;
+    }
+    .hidden {
+      display: none;
+    }
+    .qr-container img {
+      width: 200px;
+      margin: 15px auto;
+      display: block;
+      border-radius: 12px;
+      box-shadow: 0 0 12px rgba(0, 0, 0, 0.4);
+    }
+    /* Success Popup Styles */
+    .success-popup {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0.8);
+      background: linear-gradient(145deg, #43a047, #66bb6a);
+      padding: 40px;
+      border-radius: 20px;
+      color: white;
+      text-align: center;
+      z-index: 9999;
+      box-shadow: 0 0 40px rgba(0, 255, 0, 0.7);
+      animation: popupScale 0.6s ease-out forwards;
+      display: none;
+    }
+    .success-popup span {
+      display: inline-block;
+      font-size: 60px;
+      margin-bottom: 15px;
+      animation: tickBounce 0.6s ease-in-out;
+    }
+    @keyframes popupScale {
+      0% {
+        transform: translate(-50%, -60%) scale(0.4);
+        opacity: 0;
+      }
+      100% {
+        transform: translate(-50%, -50%) scale(1);
+        opacity: 1;
+      }
+    }
+    @keyframes tickBounce {
+      0% {
+        transform: scale(0.5) rotate(-30deg);
+        opacity: 0;
+      }
+      50% {
+        transform: scale(1.2) rotate(10deg);
+        opacity: 1;
+      }
+      100% {
+        transform: scale(1) rotate(0deg);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="payment-container">
+    <h2>Complete Payment</h2>
+    <p>One-time fee: ₹350</p>
+    <p>Thank you <span id="username"></span>! Your email <span id="useremail"></span> is registered.</p>
+
+    <select id="mode" onchange="showFields()">
+      <option value="">Select Payment Mode</option>
+      <option value="UPI">UPI</option>
+      <option value="Card">Credit/Debit Card</option>
+      <option value="NetBanking">Net Banking</option>
+    </select>
+
+    <!-- UPI FIELDS -->
+    <div id="upiFields" class="hidden">
+      <div class="qr-container">
+        <img src="https://api.qrserver.com/v1/create-qr-code/?data=upi://pay&size=200x200" alt="Scan UPI QR" />
+        <input type="text" placeholder="Enter your UPI ID" id="upiInput" />
+        <input type="file" id="upiScreenshot" accept="image/*" />
+      </div>
+    </div>
+
+    <!-- CARD FIELDS -->
+    <div id="cardFields" class="hidden">
+      <input type="text" id="cardNumber" placeholder="Card Number" maxlength="16" />
+      <input type="text" id="cardHolder" placeholder="Card Holder Name" />
+      <input type="text" id="expiry" placeholder="MM/YY" maxlength="5" />
+      <input type="password" id="cvv" placeholder="CVV" maxlength="3" />
+    </div>
+
+    <!-- NET BANKING FIELDS -->
+    <div id="netbankingFields" class="hidden">
+      <input type="text" id="bankName" placeholder="Enter Bank Name" />
+    </div>
+
+    <button id="payButton">Pay ₹350 Now</button>
+
+    <!-- Success Popup -->
+    <div id="popup" class="success-popup">
+      <span>✅</span>
+      <h3>Payment Successful!</h3>
+      <p>Thank you for joining LekhRahasya. Redirecting you shortly...</p>
+    </div>
+  </div>
+
+  <script>
+    // Get username and email from URL query params and display
+    const params = new URLSearchParams(window.location.search);
+    const username = params.get("name") || "User";
+    const useremail = params.get("email") || "your email";
+    document.getElementById("username").innerText = username;
+    document.getElementById("useremail").innerText = useremail;
+
+    function showFields() {
+      const mode = document.getElementById("mode").value;
+      document.getElementById("upiFields").classList.add("hidden");
+      document.getElementById("cardFields").classList.add("hidden");
+      document.getElementById("netbankingFields").classList.add("hidden");
+
+      if (mode === "UPI") {
+        document.getElementById("upiFields").classList.remove("hidden");
+      } else if (mode === "Card") {
+        document.getElementById("cardFields").classList.remove("hidden");
+      } else if (mode === "NetBanking") {
+        document.getElementById("netbankingFields").classList.remove("hidden");
+      }
+    }
+
+    document.getElementById("payButton").addEventListener("click", async () => {
+      const mode = document.getElementById("mode").value;
+
+      if (!mode) {
+        alert("Please select a payment mode.");
+        return;
+      }
+
+      // Common data
+      const commonData = {
+        name: username,
+        email: useremail
+      };
+
+      if (mode === "UPI") {
+        const upiId = document.getElementById("upiInput").value.trim();
+        const screenshotInput = document.getElementById("upiScreenshot");
+
+        if (!upiId) {
+          alert("Please enter your UPI ID.");
+          return;
+        }
+        if (screenshotInput.files.length === 0) {
+          alert("Please upload the UPI payment screenshot.");
+          return;
+        }
+
+        const formData = new FormData();
+        formData.append("name", commonData.name);
+        formData.append("email", commonData.email);
+        formData.append("mode", mode);
+        formData.append("upiId", upiId);
+        formData.append("screenshot", screenshotInput.files[0]);
+
+        try {
+          const response = await fetch("http://localhost:7000/payments/upi", {
+            method: "POST",
+            body: formData,
+          });
+
+          const result = await response.json();
+
+          if (result.success) {
+            showSuccessPopup();
+          } else {
+            alert(result.message || "Payment failed. Try again.");
+          }
+        } catch (err) {
+          alert("Error submitting payment.");
+          console.error(err);
+        }
+      } else if (mode === "Card") {
+        const cardNumber = document.getElementById("cardNumber").value.trim();
+        const cardHolder = document.getElementById("cardHolder").value.trim();
+        const expiry = document.getElementById("expiry").value.trim();
+        const cvv = document.getElementById("cvv").value.trim();
+
+        // Basic validation
+        if (
+          cardNumber.length !== 16 ||
+          !cardHolder ||
+          !expiry.match(/^(0[1-9]|1[0-2])\/\d{2}$/) ||
+          cvv.length !== 3
+        ) {
+          alert("Please fill all card details correctly.");
+          return;
+        }
+
+        const data = {
+          ...commonData,
+          mode,
+          cardNumber,
+          cardHolder,
+          expiry,
+          cvv,
+        };
+
+        try {
+          const response = await fetch("http://localhost:7000/payments/card", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(data),
+          });
+
+          const result = await response.json();
+
+          if (result.success) {
+            showSuccessPopup();
+          } else {
+            alert(result.message || "Payment failed. Try again.");
+          }
+        } catch (err) {
+          alert("Error submitting payment.");
+          console.error(err);
+        }
+      } else if (mode === "NetBanking") {
+        const bankName = document.getElementById("bankName").value.trim();
+        if (!bankName) {
+          alert("Please enter your bank name.");
+          return;
+        }
+                                         
+        const data = {
+          ...commonData,
+          mode,
+          bankName,
+        };
+
+        try {
+          const response = await fetch("http://localhost:7000/payments/netbanking", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(data),
+          });          
+
+          const result = await response.json();
+
+          if (result.success) {
+            showSuccessPopup();
+          } else {
+            alert(result.message || "Payment failed. Try again.");
+          }
+        } catch (err) {
+          alert("Error submitting payment.");
+          console.error(err);
+        }
+      }
+    });
+
+    function showSuccessPopup() {
+      const popup = document.getElementById("popup");
+      popup.style.display = "block";
+      setTimeout(() => {
+        window.location.href = "blog.html";
+      }, 2000);
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Write | LekhRahasya</title>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.1/build/qrcode.min.js"></script>
+  <style>
+    body {
+      background: linear-gradient(to right, #f57c00, #6a1b9a);
+      color: #fff;
+      font-family: 'Segoe UI', sans-serif;
+      margin: 0;
+      padding: 0;
+    }
+    header {
+      background-color: #4a0072;
+      padding: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    header h1 {
+      color: #ffe082;
+      font-family: 'Kaushan Script', cursive;
+    }
+    nav a {
+      color: #fff;
+      margin-left: 20px;
+      text-decoration: none;
+      font-weight: bold;
+    }
+    .container {
+      max-width: 600px;
+      margin: 40px auto;
+      padding: 30px;
+      background-color: #4a148c;
+      border-radius: 10px;
+      text-align: center;
+    }
+    h2 {
+      color: #ffeb3b;
+    }
+    textarea, input[type="submit"], input[type="file"] {
+      width: 100%;
+      padding: 15px;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      margin-bottom: 15px;
+    }
+    textarea {
+      height: 200px;
+      background-color: #f3e5f5;
+      color: #4a0072;
+    }
+    input[type="file"] {
+      background-color: #f3e5f5;
+      color: #4a0072;
+      cursor: pointer;
+    }
+    button {
+      background-color: #ffcc80;
+      color: #4a0072;
+      font-weight: bold;
+      padding: 15px;
+      width: 48%;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    button:hover {
+      opacity: 0.9;
+    }
+    #qrcode {
+      margin-top: 20px;
+    }
+    .close-btn {
+      margin-top: 10px;
+      background-color: #d32f2f;
+      color: white;
+      font-weight: bold;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .close-btn:hover {
+      background-color: #b71c1c;
+    }
+    footer {
+      text-align: center;
+      padding: 20px;
+      background: #2e003e;
+      color: #ccc;
+    }
+    #popup {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0.9);
+      background: #ffe082;
+      color: #4a0072;
+      padding: 25px 40px;
+      border-radius: 12px;
+      font-size: 1.3rem;
+      font-weight: bold;
+      box-shadow: 0 0 25px #fff176, 0 0 40px #ffca28;
+      opacity: 0;
+      transition: opacity 0.5s ease, transform 0.5s ease;
+      z-index: 999;
+      text-align: center;
+      animation: none;
+    }
+    #popup.show {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1.05);
+      animation: bounce 1.2s ease;
+    }
+    @keyframes bounce {
+      0%, 100% { transform: translate(-50%, -50%) scale(1); }
+      50% { transform: translate(-50%, -50%) scale(1.1); }
+    }
+    .hidden {
+      display: none;
+    }
+    .popup-icon {
+      font-size: 2.5rem;
+      display: block;
+      margin-bottom: 10px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>LekhRahasya</h1>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="view.html">Read</a>
+    </nav>
+  </header>
+
+  <div class="container">
+    <h2>Write Your Secret Blog</h2>
+    <form onsubmit="return false;">
+      <textarea id="blogContent" placeholder="Write here..." required></textarea>
+      <input type="file" id="imageInput" accept="image/*" />
+      <div style="display: flex; justify-content: space-between; gap: 10px;">
+        <button onclick="keepPrivate()">Keep Private</button>
+        <button onclick="makeReadable()">Make Readable</button>
+      </div>
+    </form>
+    <div id="qrcode"></div>
+    <div id="popup" class="hidden">
+      <div class="popup-icon">✅</div>
+      ✨ Your QR Code is ready to download! ✨
+    </div>
+  </div>
+
+  <footer>
+    Special in LekhRahasya: Want to keep your blog private? A unique QR code will be generated that cannot be scanned by standard tools like Google Lens. Only regular QR scanners can unlock your hidden secrets. 🔐
+  </footer>
+
+  <script>
+    const popup = document.getElementById('popup');
+    function keepPrivate() {
+      const blogText = document.getElementById('blogContent').value.trim();
+      const imageFile = document.getElementById('imageInput').files[0];
+      const qrDiv = document.getElementById('qrcode');
+      qrDiv.innerHTML = '';
+
+      if (!blogText) return alert("Please enter your blog.");
+
+      if (imageFile) {
+        const reader = new FileReader();
+        reader.onload = function (e) {
+          const imageBase64 = e.target.result;
+          const blogData = {
+            text: blogText,
+            image: imageBase64
+          };
+          generateQRCode(JSON.stringify(blogData), qrDiv, popup);
+        };
+        reader.readAsDataURL(imageFile);
+      } else {
+        generateQRCode(blogText, qrDiv, popup);
+      }
+
+      document.getElementById('blogContent').value = '';
+      document.getElementById('imageInput').value = '';
+    }
+
+    function generateQRCode(data, qrDiv, popup) {
+      QRCode.toCanvas(data, { width: 250 }, function (err, canvas) {
+        if (err) return alert("Error generating QR code.");
+        qrDiv.appendChild(canvas);
+
+        const link = document.createElement("a");
+        link.innerText = "📥 Download QR Code";
+        link.style.display = "block";
+        link.style.marginTop = "15px";
+        link.style.color = "#ffe082";
+        link.style.fontWeight = "bold";
+        link.download = "blog_qr.png";
+        link.href = canvas.toDataURL();
+        qrDiv.appendChild(link);
+
+        const closeBtn = document.createElement("button");
+        closeBtn.className = "close-btn";
+        closeBtn.innerText = "❌ Close QR";
+        closeBtn.onclick = () => closeQRCode(popup, qrDiv);
+        qrDiv.appendChild(closeBtn);
+
+        popup.classList.remove('hidden');
+        popup.classList.add('show');
+
+        // Optional: play sound (commented out)
+        // const audio = new Audio('https://assets.mixkit.co/sfx/preview/mixkit-achievement-bell-600.mp3');
+        // audio.play();
+
+        link.addEventListener("click", () => {
+          closeQRCode(popup, qrDiv);
+        });
+      });
+    }
+
+    function closeQRCode(popup, qrDiv) {
+      popup.classList.remove('show');
+      popup.classList.add('hidden');
+      qrDiv.innerHTML = '';
+    }
+
+    function makeReadable() {
+      const blogText = document.getElementById('blogContent').value.trim();
+      const imageFile = document.getElementById('imageInput').files[0];
+      
+
+      if (!blogText) return alert("Please enter your blog.");
+
+      const blogEntry = { text: blogText, image: null, isPublic: true };
+
+      if (imageFile) {
+        const reader = new FileReader();
+        reader.onload = function (e) {
+          blogEntry.image = e.target.result;
+          saveToLocal(blogEntry);
+        };
+        reader.readAsDataURL(imageFile);
+      } else {
+        saveToLocal(blogEntry);
+      }
+
+      document.getElementById('blogContent').value = '';
+      document.getElementById('imageInput').value = '';
+    }
+
+    function saveToLocal(entry) {
+  let blogs = JSON.parse(localStorage.getItem('readableBlogs')) || [];
+  blogs.push(entry);
+  localStorage.setItem('readableBlogs', JSON.stringify(blogs));
+
+  // Show popup animation
+  popup.innerText = "✨ Blog saved and made readable! ✨";
+  popup.classList.remove('hidden');
+  popup.classList.add('show');
+
+  // Hide popup after 3 seconds
+  setTimeout(() => {
+    popup.classList.remove('show');
+    popup.classList.add('hidden');
+  }, 3000);
+}
+
+  </script>
+</body>
+</html>
+  

@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LekhRahasya | Home</title>
+  <style>
+    /* --- ORIGINAL CSS (unchanged) --- */
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', sans-serif;
+      background-color: #ffffff;
+      color: #333;
+      overflow-x: hidden;
+    }
+    header {
+      background-color: #4a0072;
+      padding: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      animation: fadeInDown 1s ease-in-out;
+    }
+    header h1 {
+      color: #ffe082;
+      font-family: 'Kaushan Script', cursive;
+      font-size: 2em;
+      font-weight: bold;
+      letter-spacing: 1px;
+    }
+    nav a {
+      color: #fff;
+      margin-left: 20px;
+      text-decoration: none;
+      font-weight: bold;
+    }
+    .hero {
+      position: relative;
+      text-align: center;
+      min-height: 100vh;
+      padding: 0 20px;
+      background-image: url('/indexbg.jpg');
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      animation: fadeIn 2s ease-in-out;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(to bottom right, rgba(74,0,114, 0.7), rgba(0,0,0,0.6));
+      backdrop-filter: blur(2px);
+      z-index: 1;
+    }
+    .hero .overlay {
+      position: relative;
+      z-index: 2;
+      background-color: rgba(255, 255, 255, 0.1);
+      padding: 40px;
+      border-radius: 20px;
+      backdrop-filter: blur(8px);
+      box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+      animation: bounceIn 1.2s ease;
+    }
+    .hero h2 {
+      font-size: 3em;
+      margin-bottom: 20px;
+      font-family: 'Kaushan Script', cursive;
+      color: #fff;
+      text-shadow: 1px 1px 4px rgba(0,0,0,0.7);
+    }
+    .hero p {
+      font-size: 1.3em;
+      background: rgba(0,0,0,0.4);
+      padding: 15px 25px;
+      border-radius: 10px;
+      display: inline-block;
+      color: #ffe082;
+      font-weight: bold;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+    }
+    .features {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 30px;
+      padding: 40px 20px;
+      background-color: #6a1b9a;
+      animation: fadeInUp 1.5s ease-in-out;
+    }
+    .feature {
+      background-color: #ff7043;
+      padding: 20px;
+      border-radius: 12px;
+      text-align: center;
+      box-shadow: 0 0 15px rgba(0, 0, 0, 0.3);
+      transition: transform 0.3s;
+    }
+    .feature:hover {
+      transform: translateY(-10px) scale(1.02);
+    }
+    .feature h3 {
+      color: #fff59d;
+    }
+    .feature p {
+      color: #fffde7;
+    }
+    footer {
+      text-align: center;
+      padding: 20px;
+      background: #2e003e;
+      color: #ccc;
+      animation: fadeIn 3s ease-in-out;
+    }
+
+    /* POPUP MODAL STYLES */
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.5);
+      justify-content: center;
+      align-items: center;
+      z-index: 9999;
+    }
+
+    .modal-content {
+      background: #fff;
+      padding: 20px;
+      border-radius: 10px;
+      text-align: center;
+      max-width: 400px;
+      width: 100%;
+      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+      animation: popupAnim 0.5s ease-out;
+    }
+
+    .modal p {
+      font-size: 18px;
+      color: #333;
+    }
+
+    .modal button {
+      padding: 10px 20px;
+      background-color: #4a0072;
+      color: #fff;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 16px;
+      margin-top: 15px;
+    }
+
+    .modal button:hover {
+      background-color: #6a1b9a;
+    }
+
+    @keyframes popupAnim {
+      from { opacity: 0; transform: scale(0.8); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes fadeInDown {
+      from { opacity: 0; transform: translateY(-20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes bounceIn {
+      0% {
+        transform: translate(-50%, -50%) scale(0.7);
+        opacity: 0;
+      }
+      50% {
+        transform: translate(-50%, -50%) scale(1.1);
+        opacity: 1;
+      }
+      100% {
+        transform: translate(-50%, -50%) scale(1);
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>LekhRahasya</h1>
+    <nav>
+      <a href="#" id="writeLink">Write</a>
+      <a href="#" id="readLink">Read</a>
+      <a href="login.html">Login</a>
+      <a href="register.html">Register</a>
+    </nav>
+  </header>
+
+  <!-- HERO SECTION -->
+  <div class="hero">
+    <div class="overlay">
+      <h2>Welcome to <span style="color:#ffe082;">LekhRahasya</span></h2>
+      <p>Where every secret is an encrypted story.</p>
+    </div>
+  </div>
+
+  <!-- FEATURES -->
+  <section class="features">
+    <div class="feature">
+      <h3>🔐 Secure Expression</h3>
+      <p>Your thoughts are encrypted, stored secretly, and only you decide who reads them.</p>
+    </div>
+    <div class="feature">
+      <h3>🌈 Vibrant Writing Space</h3>
+      <p>Colorful and lively design inspired by Indian aesthetics, making writing a joyful experience.</p>
+    </div>
+    <div class="feature">
+      <h3>🚀 Quick Start</h3>
+      <p>Sign up once, pay once — then start writing, hiding, and revealing your secret blogs instantly!</p>
+    </div>
+  </section>
+
+  <!-- Modal for Registration Prompt -->
+  <div id="registerModal" class="modal">
+    <div class="modal-content">
+      <p>✍️ Please register first to access the Write page.</p>
+      <button id="closeModal">Close</button>
+    </div>
+  </div>
+
+  <footer>
+    &copy; 2025 LekhRahasya | Hide stories in style.
+  </footer>
+
+  <!-- SCRIPT -->       
+  <script>
+    // Function to show the modal
+    function showModal(message) {
+      const modal = document.getElementById('registerModal');
+      const modalMessage = modal.querySelector('p');
+      modalMessage.textContent = message;
+      modal.style.display = 'flex';
+    }
+
+    // Event listener for the 'Write' link
+    document.getElementById('writeLink').addEventListener('click', function(e) {
+      e.preventDefault();
+      showModal("✍️ Please register first to access the Write page.");
+    });
+
+    // Event listener for the 'Read' link
+    document.getElementById('readLink').addEventListener('click', function(e) {
+      e.preventDefault();
+      showModal("📖 Please register first to access the Read page.");
+    });
+
+    // Close modal when the user clicks 'Close'
+    document.getElementById('closeModal').addEventListener('click', function() {
+      const modal = document.getElementById('registerModal');
+      modal.style.display = 'none';
+    });
+  </script>
+</body>
+</html>
+

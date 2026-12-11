@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Read | LekhRahasya</title>
+  <style>
+    body {
+      background: linear-gradient(to right, #f50057, #7c4dff);
+      color: #fff;
+      font-family: 'Segoe UI', sans-serif;
+      margin: 0;
+    }
+    header {
+      background-color: #4a0072;
+      padding: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    header h1 {
+      color: #ffe082;
+      font-family: 'Kaushan Script', cursive;
+    }
+    nav a {
+      color: #fff;
+      margin-left: 20px;
+      text-decoration: none;
+      font-weight: bold;
+    }
+    .readable-section {
+      padding: 30px 30px 30px 30px;
+      text-align: center;
+    }
+    .readable-section h2 {
+      color: #ffeb3b;
+      margin-bottom: 20px;
+    }
+    .blog-card {
+      background-color: #6a1b9a;
+      color: #fffde7;
+      padding: 20px;
+      border-radius: 12px;
+      margin: 20px auto;
+      max-width: 600px;
+      box-shadow: 0 0 10px rgba(255, 255, 255, 0.2);
+      text-align: left;
+      position: relative;
+    }
+    .blog-card img {
+      max-width: 100%;
+      border-radius: 10px;
+      margin-top: 10px;
+    }
+    .delete-btn {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: #ff5252;
+      border: none;
+      color: white;
+      padding: 6px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    /* POPUP AND OVERLAY ANIMATION */
+    .overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0);
+      z-index: 999;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+    .overlay.active {
+      background: rgba(0, 0, 0, 0.6);
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .popup {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0.8);
+      background-color: #fff;
+      color: #000;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 0 15px rgba(0, 0, 0, 0.3);
+      z-index: 1000;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease, transform 0.3s ease;
+      max-width: 320px;
+      text-align: center;
+    }
+    .popup.active {       
+      opacity: 1;
+      pointer-events: auto;
+      transform: translate(-50%, -50%) scale(1);
+    }
+    .popup-buttons {
+      margin-top: 20px;
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+    .popup button {
+      padding: 8px 16px;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    .popup .yes {
+      background-color: #d50000;
+      color: white;
+    }
+    .popup .no {
+      background-color: #9e9e9e;
+      color: white;
+    }
+
+    footer {
+      text-align: center;
+      padding: 20px;
+      background: #2e003e;
+      color: #ccc;
+    }
+    .qr-upload {
+      margin-top: 20px;
+      background-color: #f3e5f5;
+      padding: 15px 30px;
+      border-radius: 10px;
+      max-width: 600px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    .qr-upload input[type="file"] {
+      width: 100%;
+      padding: 10px;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      background-color: #fff;
+      color: #4a0072;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="overlay" id="overlay"></div>
+  <div class="popup" id="deletePopup">
+    <p>Are you sure you want to delete this blog from public view?</p>
+    <div class="popup-buttons">
+      <button class="yes" onclick="confirmDelete()">Yes</button>
+      <button class="no" onclick="closePopup()">No</button>
+    </div>
+  </div>
+
+  <header>
+    <h1>LekhRahasya</h1>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="blog.html">Write</a>
+    </nav>
+  </header>
+
+  <div class="readable-section">
+    <h2>📖 Publicly Shared Blogs</h2>
+    
+    <div class="qr-upload">
+      <p style="color: #4a0072; font-weight: bold;">📤 Upload QR Code to Reveal Hidden Blog</p>
+      <input type="file" accept="image/*" onchange="handleQRCodeUpload(event)" />
+    </div>
+
+    <div id="publicBlogs"></div>
+  </div>
+
+  <footer>
+    Note: Images can be added only to public blogs, ensuring your private stories stay purely personal and secure.
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+  <script>
+    let deleteText = null;
+
+    function loadPublicBlogs() {
+      const container = document.getElementById("publicBlogs");
+      container.innerHTML = "";
+      const blogs = JSON.parse(localStorage.getItem("readableBlogs")) || [];
+
+      if (blogs.length === 0) {
+        container.innerHTML = "<p>No blogs shared publicly yet.</p>";
+        return;
+      }
+
+      blogs.slice().reverse().forEach((blog) => {
+        if (blog.isPublic) {
+          const div = document.createElement("div");
+          div.className = "blog-card";
+          div.innerHTML = `<p>${blog.text}</p>`;
+          if (blog.image) {
+            const img = document.createElement("img");
+            img.src = blog.image;
+            div.appendChild(img);
+          }
+
+          const delBtn = document.createElement("button");
+          delBtn.innerText = "Delete";
+          delBtn.className = "delete-btn";
+          delBtn.onclick = () => {
+            openPopup(blog.text);
+          };
+          div.appendChild(delBtn);
+
+          container.appendChild(div);
+        }
+      });
+    }
+
+    function openPopup(text) {
+      deleteText = text;
+      document.getElementById("overlay").classList.add("active");
+      document.getElementById("deletePopup").classList.add("active");
+    }
+
+    function closePopup() {
+      document.getElementById("overlay").classList.remove("active");
+      document.getElementById("deletePopup").classList.remove("active");
+      deleteText = null;
+    }
+
+    function confirmDelete() {
+      if (deleteText) {
+        deleteBlog(deleteText);
+      }
+      closePopup();
+    }
+
+    function deleteBlog(text) {
+      let blogs = JSON.parse(localStorage.getItem("readableBlogs")) || [];
+      blogs = blogs.filter(b => b.text !== text);
+      localStorage.setItem("readableBlogs", JSON.stringify(blogs));
+      loadPublicBlogs();
+    }
+
+    function handleQRCodeUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        const img = new Image();
+        img.onload = function () {
+          const canvas = document.createElement("canvas");
+          canvas.width = img.width;
+          canvas.height = img.height;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0);
+
+          const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+          const code = jsQR(imageData.data, canvas.width, canvas.height);
+          if (code) {
+            displayDecodedBlog(code.data);
+          } else {
+            alert("No QR code found or could not decode.");
+          }
+        };
+        img.src = e.target.result;    
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function displayDecodedBlog(data) {
+      let decoded;
+      try {
+        decoded = JSON.parse(data);
+      } catch {
+        decoded = { text: data };
+      }
+
+      const div = document.createElement("div");
+      div.className = "blog-card";
+      div.innerHTML = `<p>${decoded.text}</p>`;
+      if (decoded.image) {
+        const img = document.createElement("img");
+        img.src = decoded.image;
+        div.appendChild(img);
+      }
+
+      const container = document.getElementById("publicBlogs");
+      container.prepend(div);
+    }
+
+    window.onload = loadPublicBlogs;
+  </script>
+</body>
+</html>

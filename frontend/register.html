@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Register | LekhRahasya</title>
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      margin: 0;
+      background: linear-gradient(135deg, #8e2de2, #ff6a00);
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .register-container {
+      background: rgba(255, 255, 255, 0.92);
+      padding: 40px 50px;
+      border-radius: 16px;
+      box-shadow: 0 15px 30px rgba(0, 0, 0, 0.15);
+      width: 400px;
+      text-align: center;
+      animation: fadeIn 1.5s ease-out;
+    }
+
+    h2 {
+      font-size: 2em;
+      margin-bottom: 30px;
+      color: #8e2de2;
+    }
+
+    input {
+      width: 100%;
+      padding: 12px;
+      margin-bottom: 15px;
+      border: none;
+      border-radius: 10px;
+      font-size: 16px;
+      background: #f3f3f3;
+      transition: 0.3s;
+    }
+
+    input:focus {
+      background: #fff;
+      border: 2px solid #8e2de2;
+      outline: none;
+    }
+
+    button {
+      background: linear-gradient(to right, #ff6a00, #8e2de2);
+      color: white;
+      padding: 15px 25px;
+      font-size: 18px;
+      border: none;
+      border-radius: 30px;
+      cursor: pointer;
+      transition: 0.3s ease;
+    }
+
+    button:hover {
+      background: linear-gradient(to right, #8e2de2, #ff6a00);
+    }
+
+    .message {
+      font-size: 16px;
+      color: #28a745;
+      margin-top: 20px;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+  <div class="register-container">
+    <h2>Create Account</h2>
+    <input type="text" id="regUser" placeholder="Username" readonly onfocus="this.removeAttribute('readonly')" autocomplete="off" />
+    <input type="password" id="regPass" placeholder="Password" readonly onfocus="this.removeAttribute('readonly')" autocomplete="new-password" />
+    <button onclick="register()">Register</button>
+    <div id="message" class="message"></div>
+  </div>
+
+  <script>
+    
+  function register() {
+    const user = document.getElementById('regUser').value.trim();
+    const pass = document.getElementById('regPass').value.trim();
+    const messageElement = document.getElementById('message');
+
+    fetch('http://localhost:7000/auth/register', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ username: user, email: user, password: pass })
+    })
+    .then(res => res.json())
+    .then(data => {
+      if (data.token) {
+        messageElement.innerText = "✅ Registration successful! Redirecting...";
+        localStorage.setItem('token', data.token);
+        setTimeout(() => {
+          window.location.href = "payment.html";
+        }, 2000);
+      } else {
+        alert(data.message || "Registration failed");
+      }
+    })
+    .catch(() => {
+      alert("Server error. Try again later.");
+    });
+  }
+</script>
+
+  
+</body>
+</html>
